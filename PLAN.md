@@ -13,3 +13,11 @@
 
 ## 💡 Aparcado
 - Mejorar la IA de SoMeliaR (la app real) con lo aprendido en Fervis. Decidir si va antes o después de la demo.
+
+## Pendiente de CSS (móvil, tablet en vertical y ventanas estrechas)
+
+- **Tarjetas de la bodega:** al estrechar, la fila de stock + etiquetas (Copa, Central de compras) + precio se
+  descoloca: las etiquetas se apilan y el precio cae debajo, desalineado. En la demo se nota más porque
+  «Central de compras» es más largo que «Coupa», pero en la app real pasa igual con menos ancho. Arreglar en
+  los dos lados (app real y demo). Visto por Nando el 16-dic-2026.
+
