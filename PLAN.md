@@ -11,11 +11,11 @@ Demo en vivo: https://fvilpaz.github.io/someliar-demo/
 | 5 | **«Analizar stock»** con IA simulada y aviso | ✅ |
 | 6 | Proveedores, anotaciones, dashboard; el resto con 🔒 | ✅ |
 | 7 | 24 h en el navegador, ES/EN, pie (GitHub, LinkedIn, CV), móvil y tablet, GitHub Pages | ✅ |
-| 8 | Enlazar la demo: CV, README del perfil de GitHub, AI Lounge y Proyectos de freeCodeCamp (foto de portada con el granate de la app, `#5a1e2b`) | 🔲 |
+| 8 | Enlazar la demo: CV, README del perfil de GitHub, AI Lounge y Proyectos de freeCodeCamp (foto de portada con el granate de la app, `#5a1e2b`) | ✅ |
 
 ## 💡 Aparcado
-- **Paso 8, estado 16-dic:** CV ✅ (acec286), README del perfil ✅ (5bdf672), freeCodeCamp ✅ (puesto por Nando, foto `preview.png`), AI Lounge 🔲 (0 proyectos; pendiente del sí de Nando, en inglés, junto con Gestión Hostelería).
-- **Vídeos para Instagram y LinkedIn:** dos, uno a pantalla completa y otro en versión móvil, usando la app en inglés con subtítulos en castellano. Después del paso 8.
+- **Paso 8, estado 16-dic:** CV ✅ (acec286), README del perfil ✅ (5bdf672), freeCodeCamp ✅ (puesto por Nando, foto `preview.png`), AI Lounge ✅ (SoMeliaR y Gestión Hostelería, en inglés, sin post «Shipped» en el feed).
+- **Vídeos para Instagram y LinkedIn:** dos, uno a pantalla completa y otro en versión móvil, usando la app en inglés con subtítulos en castellano. Esperar a mejorar la app (la IA con lo de Fervis); la demo se regenera con `tools/generar.sh`.
 - Mejorar la IA de SoMeliaR (la app real) con lo aprendido en Fervis. Decidir si va antes o después de la demo.
 
 ## CSS móvil y tablet
