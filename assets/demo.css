@@ -11,3 +11,5 @@
 .demo-oculto{display:none!important}
 .demo-modal{position:fixed;inset:0;z-index:2050;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem}
 .demo-modal-caja{background:#fff;border-radius:.6rem;padding:1.25rem;width:100%;max-width:360px;box-shadow:0 1rem 2rem rgba(0,0,0,.3)}
+.demo-modal-ancha{max-width:560px}
+.demo-email{white-space:pre-wrap;font-size:.8rem;background:#f8f9fa;border:1px solid #dee2e6;border-radius:.4rem;padding:.75rem;max-height:50vh;overflow:auto}

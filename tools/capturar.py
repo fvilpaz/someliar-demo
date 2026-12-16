@@ -117,7 +117,7 @@ class Rewriter(HTMLParser):
         if tag == "head":
             self.out.append('<link rel="stylesheet" href="assets/demo.css">\n')
         if tag == "body":
-            self.out.append('<script src="assets/vinos.js"></script>\n<script src="assets/demo.js"></script>\n')
+            self.out.append('<script src="assets/vinos.js"></script>\n<script src="assets/pedidos.js"></script>\n<script src="assets/demo.js"></script>\n')
         self.out.append(f"</{tag}>")
 
     def handle_data(self, data):
@@ -163,6 +163,33 @@ def write_vinos():
     (OUT / "assets" / "vinos.js").write_text(f"window.DEMO_VINOS = {data};\n", encoding="utf-8")
 
 
+ESTADOS = ["borrador", "pendiente", "enviado", "recibido"]
+
+
+def write_pedidos(client):
+    """Cada pedido en sus cuatro estados (pedido-N-estado.html) y sus líneas para demo.js."""
+    import json
+    from pedidos.models import Pedido
+    pedidos = {}
+    for pedido in Pedido.objects.select_related("proveedor"):
+        original = pedido.estado
+        for estado in ESTADOS:
+            Pedido.objects.filter(pk=pedido.pk).update(estado=estado)
+            html = capture(client, f"/pedidos/{pedido.pk}/")
+            (OUT / f"pedido-{pedido.pk}-{estado}.html").write_text(html, encoding="utf-8")
+        Pedido.objects.filter(pk=pedido.pk).update(estado=original)
+        prov = pedido.proveedor
+        pedidos[pedido.pk] = {
+            "estado": original, "proveedor": prov.nombre, "contacto": prov.contacto or prov.email,
+            "lineas": [{"vino": str(l.vino), "sugerida": l.cantidad_sugerida,
+                        "final": l.cantidad_final, "precio": float(l.precio_unitario)}
+                       for l in pedido.lineas.select_related("vino")],
+        }
+    data = json.dumps(pedidos, ensure_ascii=False)
+    (OUT / "assets" / "pedidos.js").write_text(f"window.DEMO_PEDIDOS = {data};\n", encoding="utf-8")
+    return len(pedidos) * len(ESTADOS)
+
+
 def main():
     User = get_user_model()
     user = User.objects.filter(username="demo").first() or User.objects.create_superuser(
@@ -184,6 +211,7 @@ def main():
         shutil.copyfile(APP / "static" / name, target)
     shutil.copytree(Path(__file__).resolve().parent.parent / "assets", OUT / "assets")
     write_vinos()
+    pages += write_pedidos(client)
     print(f"Generadas {pages} pantallas y {len(assets)} estáticos en {OUT}")
 
 
