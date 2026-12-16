@@ -12,7 +12,7 @@
 
 ## 16-dic-2026 · Arranque
 - **Hecho:** repo creado; plan en 8 pasos.
-- **Decidido:** SoMeliaR pasa a privado (su `db.sqlite3` tenía emails reales de Meliá y proveedores). La demo va
+- **Decidido:** SoMeliaR pasa a privado (su `db.sqlite3` tenía datos reales). La demo va
   aparte, pública, con datos inventados; nombre SoMeliaR; castellano e inglés.
 - **Aprendido:** borrar un archivo no lo quita del historial de git; hacer el repo privado sí lo oculta.
 - **Siguiente:** paso 1, datos inventados.
