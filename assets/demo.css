@@ -1,0 +1,10 @@
+/* Demo de SoMeliaR: franja de aviso, candados y mensaje emergente. */
+.demo-banner{position:sticky;top:0;z-index:2000;background:#5a1e2b;color:#fff;font-size:.85rem;
+  text-align:center;padding:.35rem .75rem}
+.demo-banner a{color:#f3d9a4}
+[data-locked]{opacity:.55;cursor:not-allowed}
+[data-locked]::after{content:" 🔒";font-size:.8em}
+.demo-toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:2100;
+  background:#212529;color:#fff;padding:.6rem 1rem;border-radius:.5rem;font-size:.9rem;
+  box-shadow:0 .5rem 1rem rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none}
+.demo-toast.show{opacity:1}

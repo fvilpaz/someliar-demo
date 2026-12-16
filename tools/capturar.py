@@ -151,12 +151,14 @@ def capture(client, path):
 
 
 def main():
-    user = get_user_model().objects.create_superuser("demo", password=None, first_name="Sumiller")
+    User = get_user_model()
+    user = User.objects.filter(username="demo").first() or User.objects.create_superuser(
+        "demo", password=None, first_name="Sumiller")
     client = Client()
     client.force_login(user)
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.iterdir():  # vacía el contenido, no la carpeta (puede estar servida)
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
     link("/", "/")
     pages = 0
     while pending:
@@ -167,6 +169,7 @@ def main():
         target = OUT / "static" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(APP / "static" / name, target)
+    shutil.copytree(Path(__file__).resolve().parent.parent / "assets", OUT / "assets")
     print(f"Generadas {pages} pantallas y {len(assets)} estáticos en {OUT}")
 
 
