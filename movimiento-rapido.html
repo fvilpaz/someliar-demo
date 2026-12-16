@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimiento Rápido — Gestión de Bodega</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    
+    <link rel="stylesheet" href="static/css/layout.css">
+<link rel="stylesheet" href="assets/demo.css">
+</head>
+
+<body>
+
+    
+    <header class="topbar d-lg-none">
+        <button class="topbar-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+            aria-controls="sidebar" aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+        </button>
+        <span class="topbar-brand">SoMeliaR</span>
+    </header>
+
+    <div class="app-wrapper">
+
+        
+        <nav id="sidebar" class="offcanvas-lg offcanvas-start sidebar-nav bg-dark text-white" tabindex="-1"
+            aria-labelledby="sidebarLabel">
+
+            
+            <div class="offcanvas-header flex-column align-items-center position-relative"
+                style="padding-top:2rem;padding-bottom:1rem;">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+                    data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Cerrar"></button>
+                
+                <div class="sidebar-logo-placeholder sidebar-logo-sm mb-2">🍷</div>
+                
+                <div class="fw-bold text-white fs-5 lh-1" id="sidebarLabel">SoMeliaR</div>
+                <small class="text-secondary">Gestión de Bodega</small>
+            </div>
+
+            
+            <div class="offcanvas-body sidebar-body">
+
+                
+                <div class="sidebar-brand d-none d-lg-flex flex-column align-items-center py-4 px-3">
+                    
+                    <div class="sidebar-logo-placeholder sidebar-logo mb-2"
+                         title="Subir logo en Herramientas">🍷</div>
+                    
+                    <div class="fw-bold text-white">SoMeliaR</div>
+                    <small class="text-secondary">Gestión de Bodega</small>
+                </div>
+
+                <ul class="nav flex-column px-2 pb-3">
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="index.html">
+                            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="bodega.html">
+                            <i class="bi bi-grid"></i><span>Bodega</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="proveedores.html">
+                            <i class="bi bi-truck"></i><span>Proveedores</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="pedidos.html">
+                            <i class="bi bi-cart"></i><span>Pedidos</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="historico.html">
+                            <i class="bi bi-calendar3"></i><span>Histórico</span>
+                        </a>
+                    </li>
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link text-info" href="anotaciones.html">
+                            <i class="bi bi-journal-text"></i><span>Anotaciones</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--success" href="movimiento-rapido.html">
+                            <i class="bi bi-lightning-charge-fill"></i><span>Movimiento Rápido</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--warning" href="analizar.html">
+                            <i class="bi bi-robot"></i><span>Analizar Stock (IA)</span>
+                        </a>
+                    </li>
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link sidebar-link--manual" href="ayuda.html">
+                            <i class="bi bi-book"></i><span>Manual</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link text-white-50" href="#" data-locked="">
+                            <i class="bi bi-shield-lock"></i><span>Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--tools" href="#" data-locked="">
+                            <i class="bi bi-tools"></i><span>Herramientas</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+
+                
+                <div class="px-3 pb-4 mt-auto border-top border-secondary pt-4">
+                    <a href="#" class="d-flex align-items-center gap-2 mb-3 text-decoration-none" style="min-width:0;" data-locked="">
+                        
+                        <div class="sidebar-user-avatar bg-secondary text-white fw-bold flex-shrink-0"
+                            style="display:flex;align-items:center;justify-content:center;font-size:1.3rem;letter-spacing:-.5px;">
+                            S
+                        </div>
+                        
+                        <div style="min-width:0;">
+                            <div class="text-white small text-truncate lh-1">
+                                Sumiller
+                            </div>
+                            
+                        </div>
+                        <i class="bi bi-pencil text-secondary ms-auto flex-shrink-0" style="font-size:.7rem;"></i>
+                    </a>
+                    <form method="post" class="mt-3" data-demo-action="/logout/">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="">
+                        <button type="submit" class="btn btn-outline-secondary w-100" style="padding:.5rem 1rem;">
+                            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+
+                <div class="sidebar-credit px-3 pb-3">
+                    <div class="sidebar-credit-by">Desarrollado por</div>
+                    <div class="sidebar-credit-name">Fernando Vilas Paz</div>
+                    <div class="sidebar-credit-links">
+                        <a href="https://github.com/fvilpaz" target="_blank" rel="noopener">
+                            <i class="bi bi-github"></i> GitHub
+                        </a>
+                        <a href="https://www.linkedin.com/in/fernando-vilas-paz-1626901a9" target="_blank"
+                            rel="noopener">
+                            <i class="bi bi-linkedin"></i> LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        
+        <main class="app-main">
+            <div class="app-greeting" id="app-greeting">
+                <span id="greeting-text"></span><strong
+                    id="greeting-name">Sumiller</strong>
+            </div>
+
+            
+
+            
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+
+    <h2 class="mb-4"><i class="bi bi-lightning-charge-fill text-warning"></i> Movimiento Rápido</h2>
+
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" id="form-rapido" autocomplete="off">
+          <input type="hidden" name="csrfmiddlewaretoken" value="">
+
+          
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Vino</label>
+            <input type="text" id="buscador-vino" class="form-control form-control-lg"
+                   placeholder="Escribe el nombre del vino..."
+                   list="lista-vinos" required>
+            <datalist id="lista-vinos">
+              
+              <option value="Albariño Ría Serena" data-id="9">Blanco Nacional</option>
+              
+              <option value="Alcor Reserva Brut" data-id="2">Burbujas Nacional</option>
+              
+              <option value="Amontillado Viejo Albero" data-id="34">Generoso</option>
+              
+              <option value="Blanco Experimental Ánfora" data-id="36">Fuera de Carta</option>
+              
+              <option value="Blanco de Barrica Encina" data-id="13">Blanco Nacional</option>
+              
+              <option value="Brisa de Mar Brut Nature" data-id="1">Burbujas Nacional</option>
+              
+              <option value="Chablis Premier Cru Montée" data-id="16">Blanco Internacional</option>
+              
+              <option value="Champagne Lumière Brut" data-id="4">Champagne</option>
+              
+              <option value="Chianti Classico Poggio" data-id="25">Tinto Internacional</option>
+              
+              <option value="Château Belvue" data-id="28">Grandes Vinos Tintos</option>
+              
+              <option value="Clos des Étoiles Blanc de Blancs" data-id="6">Champagne</option>
+              
+              <option value="Corpinnat Terra Alta" data-id="3">Burbujas Nacional</option>
+              
+              <option value="Crianza Viña Alta" data-id="17">Tinto Nacional</option>
+              
+              <option value="Crémant de Loire Rive" data-id="8">Burbujas Internacional (Otros)</option>
+              
+              <option value="Fino Albero" data-id="33">Generoso</option>
+              
+              <option value="Garnacha Sierra Vieja" data-id="19">Tinto Nacional</option>
+              
+              <option value="Godello Piedra Gris" data-id="10">Blanco Nacional</option>
+              
+              <option value="Gran Reserva Viña Alta" data-id="26">Grandes Vinos Tintos</option>
+              
+              <option value="Hotel Demo Blanco" data-id="38">Vinos de Propiedad</option>
+              
+              <option value="Hotel Demo Tinto" data-id="39">Vinos de Propiedad</option>
+              
+              <option value="Lumière Rosé" data-id="5">Champagne</option>
+              
+              <option value="Malbec Altura Andina" data-id="23">Tinto Internacional</option>
+              
+              <option value="Mencía Las Pizarras" data-id="20">Tinto Nacional</option>
+              
+              <option value="Monastrell Tierra Roja" data-id="22">Tinto Nacional</option>
+              
+              <option value="Moscatel Dulce Aurora" data-id="31">Dulce</option>
+              
+              <option value="Pedro Ximénez Solera" data-id="35">Generoso</option>
+              
+              <option value="Pinot Noir Collines" data-id="24">Tinto Internacional</option>
+              
+              <option value="Prosecco Valle d&#x27;Oro" data-id="7">Burbujas Internacional (Otros)</option>
+              
+              <option value="Provence Rose Calanque" data-id="30">Rosado</option>
+              
+              <option value="Páramo Pago Único" data-id="27">Grandes Vinos Tintos</option>
+              
+              <option value="Ribera Páramo Roble" data-id="18">Tinto Nacional</option>
+              
+              <option value="Riesling Kabinett Sonnenhang" data-id="14">Blanco Internacional</option>
+              
+              <option value="Rosado Pétalo" data-id="29">Rosado</option>
+              
+              <option value="Sancerre Les Cailloux" data-id="15">Blanco Internacional</option>
+              
+              <option value="Sauternes Petit Or" data-id="32">Dulce</option>
+              
+              <option value="Tinto Joven Lagar" data-id="21">Tinto Nacional</option>
+              
+              <option value="Tinto Viñas Viejas 1998" data-id="37">Fuera de Carta</option>
+              
+              <option value="Txakoli Itsaso" data-id="12">Blanco Nacional</option>
+              
+              <option value="Verdejo Campo Abierto" data-id="11">Blanco Nacional</option>
+              
+            </datalist>
+            <input type="hidden" name="vino_id" id="vino-id-hidden">
+            <div id="vino-info" class="mt-1 small text-muted d-none"></div>
+          </div>
+
+          
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Tipo</label>
+            <div class="d-flex gap-2">
+              <input type="radio" class="btn-check" name="tipo" id="tipo-salida" value="salida" checked>
+              <label class="btn btn-outline-danger flex-fill" for="tipo-salida">
+                <i class="bi bi-dash-circle"></i> Venta / Salida
+              </label>
+
+              <input type="radio" class="btn-check" name="tipo" id="tipo-entrada" value="entrada">
+              <label class="btn btn-outline-success flex-fill" for="tipo-entrada">
+                <i class="bi bi-plus-circle"></i> Entrada
+              </label>
+
+              <input type="radio" class="btn-check" name="tipo" id="tipo-ajuste" value="ajuste">
+              <label class="btn btn-outline-secondary flex-fill" for="tipo-ajuste">
+                <i class="bi bi-pencil"></i> Ajuste
+              </label>
+            </div>
+          </div>
+
+          
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Cantidad</label>
+            <input type="number" name="cantidad" id="cantidad" class="form-control form-control-lg"
+                   value="1" min="0.5" step="0.5" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100" id="btn-registrar">
+            <i class="bi bi-check-circle"></i> Registrar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    
+    <div id="historial-session" class="mt-4"></div>
+
+  </div>
+</div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // Saludo con efecto máquina de escribir
+        (function () {
+            const h = new Date().getHours();
+            const saludo = h < 6 ? "Buenas noches, " : h < 13 ? "Buenos días, " : h < 21 ? "Buenas tardes, " : "Buenas noches, ";
+            const greetEl = document.getElementById('greeting-text');
+            const nameEl = document.getElementById('greeting-name');
+            if (!greetEl) return;
+            if (nameEl) nameEl.style.opacity = '0';
+            let i = 0;
+            const timer = setInterval(function () {
+                greetEl.textContent += saludo[i++];
+                if (i >= saludo.length) {
+                    clearInterval(timer);
+                    if (nameEl) {
+                        nameEl.style.transition = 'opacity 0.5s';
+                        nameEl.style.opacity = '1';
+                    }
+                }
+            }, 120);
+        })();
+
+        // Marcar enlace activo en el sidebar
+        (function () {
+            const path = window.location.pathname;
+            document.querySelectorAll('#sidebar .sidebar-link').forEach(function (link) {
+                const href = link.getAttribute('href');
+                if (href && href !== '/' && path.startsWith(href)) {
+                    link.classList.add('active');
+                } else if (href === path) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+
+        // Cerrar el sidebar al navegar en móvil
+        document.querySelectorAll('#sidebar .sidebar-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                var el = document.getElementById('sidebar');
+                var instance = bootstrap.Offcanvas.getInstance(el);
+                if (instance) { instance.hide(); }
+            });
+        });
+    </script>
+    
+<script>
+// Mapa nombre → id de todos los vinos
+const vinosMap = {
+  "Albariño Ría Serena": 9,"Alcor Reserva Brut": 2,"Amontillado Viejo Albero": 34,"Blanco Experimental Ánfora": 36,"Blanco de Barrica Encina": 13,"Brisa de Mar Brut Nature": 1,"Chablis Premier Cru Montée": 16,"Champagne Lumière Brut": 4,"Chianti Classico Poggio": 25,"Château Belvue": 28,"Clos des Étoiles Blanc de Blancs": 6,"Corpinnat Terra Alta": 3,"Crianza Viña Alta": 17,"Crémant de Loire Rive": 8,"Fino Albero": 33,"Garnacha Sierra Vieja": 19,"Godello Piedra Gris": 10,"Gran Reserva Viña Alta": 26,"Hotel Demo Blanco": 38,"Hotel Demo Tinto": 39,"Lumière Rosé": 5,"Malbec Altura Andina": 23,"Mencía Las Pizarras": 20,"Monastrell Tierra Roja": 22,"Moscatel Dulce Aurora": 31,"Pedro Ximénez Solera": 35,"Pinot Noir Collines": 24,"Prosecco Valle d\u0027Oro": 7,"Provence Rose Calanque": 30,"Páramo Pago Único": 27,"Ribera Páramo Roble": 18,"Riesling Kabinett Sonnenhang": 14,"Rosado Pétalo": 29,"Sancerre Les Cailloux": 15,"Sauternes Petit Or": 32,"Tinto Joven Lagar": 21,"Tinto Viñas Viejas 1998": 37,"Txakoli Itsaso": 12,"Verdejo Campo Abierto": 11,
+};
+
+const buscador = document.getElementById('buscador-vino');
+const hiddenId  = document.getElementById('vino-id-hidden');
+const vinoInfo  = document.getElementById('vino-info');
+const historial = document.getElementById('historial-session');
+
+buscador.addEventListener('input', function () {
+  const id = vinosMap[this.value];
+  if (id) {
+    hiddenId.value = id;
+    vinoInfo.textContent = '✓ Vino encontrado';
+    vinoInfo.className = 'mt-1 small text-success';
+  } else {
+    hiddenId.value = '';
+    vinoInfo.textContent = this.value.length > 2 ? 'No encontrado en la lista' : '';
+    vinoInfo.className = 'mt-1 small text-danger';
+  }
+});
+
+// Mostrar mensajes de éxito en el historial inline también
+
+
+// Bloquear submit si no hay vino seleccionado
+document.getElementById('form-rapido').addEventListener('submit', function (e) {
+  if (!hiddenId.value) {
+    e.preventDefault();
+    buscador.classList.add('is-invalid');
+    buscador.focus();
+  }
+});
+buscador.addEventListener('input', function () {
+  buscador.classList.remove('is-invalid');
+});
+</script>
+
+<script src="assets/vinos.js"></script>
+<script src="assets/pedidos.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+
+</html>

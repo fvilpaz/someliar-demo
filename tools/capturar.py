@@ -137,7 +137,8 @@ class Rewriter(HTMLParser):
 
 
 # Puntos de venta y plataforma de compras reales del hotel → nombres inventados (elegidos por Nando)
-NOMBRES_REALES = {"Cañitas": "Terraza", "EÑE": "Bistró", "Pool": "Piscina", "Coupa": "Central de compras"}
+NOMBRES_REALES = {"Cañitas": "Terraza", "EÑE": "Bistró", "Pool": "Piscina", "Coupa": "Central de compras",
+                  "formato Meliá": "formato estándar", "Meliá": "del hotel"}
 
 
 def anonimizar(html):

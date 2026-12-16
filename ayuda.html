@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayuda — Gestión de Bodega</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    
+    <link rel="stylesheet" href="static/css/layout.css">
+<link rel="stylesheet" href="assets/demo.css">
+</head>
+
+<body>
+
+    
+    <header class="topbar d-lg-none">
+        <button class="topbar-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+            aria-controls="sidebar" aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+        </button>
+        <span class="topbar-brand">SoMeliaR</span>
+    </header>
+
+    <div class="app-wrapper">
+
+        
+        <nav id="sidebar" class="offcanvas-lg offcanvas-start sidebar-nav bg-dark text-white" tabindex="-1"
+            aria-labelledby="sidebarLabel">
+
+            
+            <div class="offcanvas-header flex-column align-items-center position-relative"
+                style="padding-top:2rem;padding-bottom:1rem;">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+                    data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Cerrar"></button>
+                
+                <div class="sidebar-logo-placeholder sidebar-logo-sm mb-2">🍷</div>
+                
+                <div class="fw-bold text-white fs-5 lh-1" id="sidebarLabel">SoMeliaR</div>
+                <small class="text-secondary">Gestión de Bodega</small>
+            </div>
+
+            
+            <div class="offcanvas-body sidebar-body">
+
+                
+                <div class="sidebar-brand d-none d-lg-flex flex-column align-items-center py-4 px-3">
+                    
+                    <div class="sidebar-logo-placeholder sidebar-logo mb-2"
+                         title="Subir logo en Herramientas">🍷</div>
+                    
+                    <div class="fw-bold text-white">SoMeliaR</div>
+                    <small class="text-secondary">Gestión de Bodega</small>
+                </div>
+
+                <ul class="nav flex-column px-2 pb-3">
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="index.html">
+                            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="bodega.html">
+                            <i class="bi bi-grid"></i><span>Bodega</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="proveedores.html">
+                            <i class="bi bi-truck"></i><span>Proveedores</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="pedidos.html">
+                            <i class="bi bi-cart"></i><span>Pedidos</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link text-white" href="historico.html">
+                            <i class="bi bi-calendar3"></i><span>Histórico</span>
+                        </a>
+                    </li>
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link text-info" href="anotaciones.html">
+                            <i class="bi bi-journal-text"></i><span>Anotaciones</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--success" href="movimiento-rapido.html">
+                            <i class="bi bi-lightning-charge-fill"></i><span>Movimiento Rápido</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--warning" href="analizar.html">
+                            <i class="bi bi-robot"></i><span>Analizar Stock (IA)</span>
+                        </a>
+                    </li>
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link sidebar-link--manual" href="ayuda.html">
+                            <i class="bi bi-book"></i><span>Manual</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item sidebar-divider">
+                        <a class="nav-link sidebar-link text-white-50" href="#" data-locked="">
+                            <i class="bi bi-shield-lock"></i><span>Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link sidebar-link--tools" href="#" data-locked="">
+                            <i class="bi bi-tools"></i><span>Herramientas</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+
+                
+                <div class="px-3 pb-4 mt-auto border-top border-secondary pt-4">
+                    <a href="#" class="d-flex align-items-center gap-2 mb-3 text-decoration-none" style="min-width:0;" data-locked="">
+                        
+                        <div class="sidebar-user-avatar bg-secondary text-white fw-bold flex-shrink-0"
+                            style="display:flex;align-items:center;justify-content:center;font-size:1.3rem;letter-spacing:-.5px;">
+                            S
+                        </div>
+                        
+                        <div style="min-width:0;">
+                            <div class="text-white small text-truncate lh-1">
+                                Sumiller
+                            </div>
+                            
+                        </div>
+                        <i class="bi bi-pencil text-secondary ms-auto flex-shrink-0" style="font-size:.7rem;"></i>
+                    </a>
+                    <form method="post" class="mt-3" data-demo-action="/logout/">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="">
+                        <button type="submit" class="btn btn-outline-secondary w-100" style="padding:.5rem 1rem;">
+                            <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+
+                <div class="sidebar-credit px-3 pb-3">
+                    <div class="sidebar-credit-by">Desarrollado por</div>
+                    <div class="sidebar-credit-name">Fernando Vilas Paz</div>
+                    <div class="sidebar-credit-links">
+                        <a href="https://github.com/fvilpaz" target="_blank" rel="noopener">
+                            <i class="bi bi-github"></i> GitHub
+                        </a>
+                        <a href="https://www.linkedin.com/in/fernando-vilas-paz-1626901a9" target="_blank"
+                            rel="noopener">
+                            <i class="bi bi-linkedin"></i> LinkedIn
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        
+        <main class="app-main">
+            <div class="app-greeting" id="app-greeting">
+                <span id="greeting-text"></span><strong
+                    id="greeting-name">Sumiller</strong>
+            </div>
+
+            
+
+            
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-book me-2"></i>Manual de uso</h4>
+</div>
+
+<div class="row g-4">
+
+    
+    <div class="col-lg-3 d-none d-lg-block">
+        <div class="card border-0 shadow-sm sticky-top" style="top:1.5rem;">
+            <div class="card-header bg-dark text-white">Índice</div>
+            <div class="list-group list-group-flush small">
+                <a href="#acceso"       class="list-group-item list-group-item-action">1. Acceso y perfil</a>
+                <a href="#navegacion"   class="list-group-item list-group-item-action">2. Navegación</a>
+                <a href="#dashboard"    class="list-group-item list-group-item-action">3. Dashboard</a>
+                <a href="#bodega"       class="list-group-item list-group-item-action">4. Bodega</a>
+                <a href="#movimientos"  class="list-group-item list-group-item-action">5. Movimientos</a>
+                <a href="#rapido"       class="list-group-item list-group-item-action">6. Movimiento rápido</a>
+                <a href="#proveedores"  class="list-group-item list-group-item-action">7. Proveedores</a>
+                <a href="#pedidos"      class="list-group-item list-group-item-action">8. Pedidos</a>
+                <a href="#historico"    class="list-group-item list-group-item-action">9. Histórico</a>
+                <a href="#ia"           class="list-group-item list-group-item-action">10. IA</a>
+                <a href="#anotaciones"  class="list-group-item list-group-item-action">11. Anotaciones</a>
+                <a href="#herramientas" class="list-group-item list-group-item-action">12. Herramientas</a>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="col-lg-9">
+
+        <section id="acceso" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-person-circle me-2 text-secondary"></i>1. Acceso y perfil de usuario</h5>
+            <p>Accede con tu usuario y contraseña en la pantalla de inicio de sesión.</p>
+            <div class="alert alert-info py-2 small">
+                <i class="bi bi-info-circle me-1"></i>
+                El <strong>primer usuario</strong> que se registre en una instalación nueva obtiene automáticamente permisos de administrador.
+            </div>
+            <p>Haz clic en tu nombre o avatar en la parte inferior del menú lateral para editar tu perfil. Desde ahí puedes:</p>
+            <ul>
+                <li><strong>Cambiar nombre, apellidos y email</strong> — el email es la dirección desde la que figuran los pedidos enviados a proveedores.</li>
+                <li><strong>Subir o quitar foto de perfil</strong> — aparece como avatar en el menú lateral. Sin foto se muestran tus iniciales.</li>
+                <li><strong>Mostrar foto u iniciales en el sidebar</strong> — activa o desactiva el interruptor <em>"Mostrar foto en el sidebar"</em> según tu preferencia. Con foto puedes elegir verla o ver solo tus iniciales.</li>
+            </ul>
+        </section>
+
+        <section id="navegacion" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-layout-sidebar me-2 text-secondary"></i>2. Navegación</h5>
+            <p>El menú lateral está siempre visible en pantallas grandes. En móvil o tablet, toca el icono <i class="bi bi-list"></i> de la barra superior para abrirlo.</p>
+            <p>Los enlaces del menú están organizados por colores según su función:</p>
+            <ul>
+                <li><span class="text-info fw-semibold">Anotaciones</span> — notas del sumiller.</li>
+                <li><span style="color:#20c997" class="fw-semibold">Movimiento Rápido</span> — registro ágil de entradas y salidas.</li>
+                <li><span class="text-warning fw-semibold">Analizar Stock (IA)</span> — análisis inteligente de pedidos.</li>
+                <li><span style="color:#a78bfa" class="fw-semibold">Manual</span> — esta página.</li>
+                <li><span style="color:#fb923c" class="fw-semibold">Herramientas</span> — solo visible a administradores.</li>
+            </ul>
+            <p>El logotipo del menú muestra un tooltip a los administradores indicando dónde cambiar la imagen.</p>
+        </section>
+
+        <section id="dashboard" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-speedometer2 me-2 text-secondary"></i>3. Dashboard</h5>
+            <p>Pantalla de inicio con un resumen del estado actual de la bodega:</p>
+            <ul>
+                <li><strong>Resumen por familia</strong> — número de referencias y stock total agrupado por tipo de vino.</li>
+                <li><strong>Alertas de stock mínimo</strong> — vinos cuyo stock está por debajo del mínimo configurado.</li>
+                <li><strong>Pedidos pendientes</strong> — acceso rápido a pedidos en estado borrador o pendiente.</li>
+                <li><strong>Valor del inventario</strong> — valor total del stock al precio de coste.</li>
+                <li><strong>Gráfico de stock</strong> — distribución visual por familia.</li>
+            </ul>
+        </section>
+
+        <section id="bodega" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-grid me-2 text-secondary"></i>4. Bodega — catálogo de vinos</h5>
+            <h6 class="mt-3">Ver el catálogo</h6>
+            <p>Puedes ver los vinos en dos modos: <strong>cuadrícula</strong> (tarjetas con foto y stock) o <strong>lista</strong> (tabla compacta). Usa los filtros de familia, el buscador y el desplegable de ordenación para encontrar cualquier referencia.</p>
+            <h6 class="mt-3">Ficha de un vino</h6>
+            <p>Haz clic en el nombre o en la tarjeta para ver la ficha completa: datos del vino, historial de movimientos, descripción generada por IA y opción de subir foto.</p>
+            <h6 class="mt-3">Añadir o editar un vino</h6>
+            <p>Botón <strong>Nuevo vino</strong> (arriba a la derecha) o icono de lápiz en cada tarjeta.</p>
+            <h6 class="mt-3">Foto de un vino</h6>
+            <p>Desde la ficha del vino sube la foto de la botella o etiqueta. La imagen se guarda en la nube y persiste entre reinicios del servidor.</p>
+        </section>
+
+        <section id="movimientos" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-plus-circle me-2 text-secondary"></i>5. Movimientos de stock</h5>
+            <p>Cada entrada o salida de botellas se registra como un movimiento. El stock actual es la suma de todos los movimientos.</p>
+            <p>Desde la tarjeta de un vino, pulsa <strong>+ Movimiento</strong> e indica tipo (entrada o salida), cantidad y notas opcionales.</p>
+            <div class="alert alert-info py-2 small">
+                <i class="bi bi-info-circle me-1"></i>
+                Cuando el stock cae por debajo del mínimo configurado, la tarjeta se marca en rojo y aparece una alerta en el dashboard.
+            </div>
+        </section>
+
+        <section id="rapido" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-lightning-charge-fill me-2 text-secondary"></i>6. Movimiento rápido</h5>
+            <p>Accesible desde el menú lateral. Permite registrar múltiples movimientos de stock de forma ágil sin entrar en la ficha de cada vino. Ideal para el cierre del día o ajustes tras un servicio.</p>
+        </section>
+
+        <section id="proveedores" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-truck me-2 text-secondary"></i>7. Proveedores</h5>
+            <p>Desde el menú lateral, entra en <strong>Proveedores</strong>. Verás la lista de distribuidores con su email de contacto. En la ficha de cada proveedor puedes ver qué vinos suministra y a qué precio.</p>
+        </section>
+
+        <section id="pedidos" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-cart me-2 text-secondary"></i>8. Pedidos</h5>
+            <p>El flujo de un pedido tiene cuatro estados:</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-secondary fs-6">Borrador</span>
+                <span class="text-muted">→</span>
+                <span class="badge bg-warning text-dark fs-6">Pendiente</span>
+                <span class="text-muted">→</span>
+                <span class="badge bg-success fs-6">Enviado</span>
+                <span class="text-muted">→</span>
+                <span class="badge bg-primary fs-6">Recibido</span>
+            </div>
+            <ol>
+                <li class="mb-2"><strong>Crear el pedido</strong> — elige proveedor, añade vinos y cantidades. Queda en estado Borrador.</li>
+                <li class="mb-2"><strong>Revisar</strong> — edita las líneas hasta que el pedido esté listo. Cámbialo a Pendiente.</li>
+                <li class="mb-2"><strong>Enviar por email</strong> — pulsa <em>Enviar pedido</em>. La app genera el texto automáticamente; puedes revisarlo y editarlo antes de confirmar. Nunca se envía sin tu aprobación.</li>
+                <li class="mb-2"><strong>Recibir mercancía</strong> — cuando llegue el pedido, pulsa <em>Marcar como recibido</em>. El sistema registra automáticamente las entradas de stock.</li>
+            </ol>
+            <div class="alert alert-info py-2 small">
+                <i class="bi bi-envelope me-1"></i>
+                El correo se envía desde el email de tu perfil al email del proveedor.
+            </div>
+        </section>
+
+        <section id="historico" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-calendar3 me-2 text-secondary"></i>9. Histórico de pedidos</h5>
+            <p>Muestra todos los pedidos completados ordenados por fecha. Despliega cada pedido para ver el detalle de las líneas.</p>
+        </section>
+
+        <section id="ia" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-robot me-2 text-secondary"></i>10. Analizar Stock con IA</h5>
+            <p>Desde el menú lateral, <strong>Analizar Stock (IA)</strong>. La inteligencia artificial analiza el stock actual, detecta referencias próximas al mínimo y sugiere qué pedir y en qué cantidades. Genera un borrador de pedido que puedes revisar y ajustar antes de enviar.</p>
+            <h6 class="mt-3">Descripción de un vino</h6>
+            <p>En la ficha de cada vino, el botón <strong>Generar descripción</strong> crea automáticamente una descripción de cata en español. Se guarda y no es necesario regenerarla cada vez. Si quieres actualizarla, pulsa <strong>Regenerar</strong>.</p>
+        </section>
+
+        <section id="anotaciones" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-journal-text me-2 text-secondary"></i>11. Anotaciones del sumiller</h5>
+            <p>Espacio para dejar notas rápidas: incidencias, recordatorios, observaciones sobre un servicio.</p>
+            <ul>
+                <li><strong>Nueva anotación</strong> — escribe el texto y elige la prioridad (normal, alta, urgente).</li>
+                <li><strong>Dictado por voz</strong> — pulsa el icono del micrófono para dictar con la voz (requiere permiso del navegador).</li>
+                <li><strong>Resolver</strong> — archiva una anotación completada.</li>
+            </ul>
+        </section>
+
+        <section id="herramientas" class="mb-5">
+            <h5 class="border-bottom pb-2"><i class="bi bi-tools me-2 text-secondary"></i>12. Herramientas <span class="badge bg-danger ms-1" style="font-size:.65rem;">Solo admin</span></h5>
+
+            <h6 class="mt-3">Importar Libro de Bodega del hotel</h6>
+            <p>Sube el archivo <code>.xls</code> o <code>.xlsx</code> del Libro de Bodega original. Importa vinos, proveedores, stock inicial y pedidos pendientes. Si ya hay datos en la base de datos se añaden encima — usa <em>Limpiar</em> primero si quieres empezar desde cero.</p>
+
+            <h6 class="mt-3">Plantilla estándar</h6>
+            <p>Para hoteles que no usen el formato estándar: descarga la plantilla Excel, rellénala con tus vinos y súbela. La plantilla incluye filas de ejemplo y una hoja de referencia con los tipos de vino aceptados.</p>
+            <p>Columnas de la plantilla:</p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered small">
+                    <thead class="table-dark">
+                        <tr><th>Columna</th><th>Obligatoria</th><th>Descripción</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Nombre</td><td><i class="bi bi-check-circle-fill text-success"></i></td><td>Nombre del vino</td></tr>
+                        <tr><td>Bodega</td><td></td><td>Nombre de la bodega o productor</td></tr>
+                        <tr><td>Tipo</td><td><i class="bi bi-check-circle-fill text-success"></i></td><td>Familia del vino (ver hoja «Tipos válidos» de la plantilla)</td></tr>
+                        <tr><td>D.O.</td><td></td><td>Denominación de Origen</td></tr>
+                        <tr><td>Variedades</td><td></td><td>Uvas (ej: Tempranillo, Garnacha)</td></tr>
+                        <tr><td>Precio Coste</td><td></td><td>Precio de compra (€)</td></tr>
+                        <tr><td>Precio Carta</td><td></td><td>Precio de venta (€)</td></tr>
+                        <tr><td>Stock Inicial</td><td></td><td>Botellas en bodega al importar</td></tr>
+                        <tr><td>Stock Mínimo</td><td></td><td>Alerta cuando baje de este valor (defecto: 6)</td></tr>
+                        <tr><td>Stock Óptimo</td><td></td><td>Nivel de reposición ideal (defecto: 12)</td></tr>
+                        <tr><td>Proveedor</td><td></td><td>Nombre del distribuidor</td></tr>
+                        <tr><td>Email Proveedor</td><td></td><td>Email para envío de pedidos</td></tr>
+                        <tr><td>Se vende por copas</td><td></td><td>Sí / No</td></tr>
+                        <tr><td>Precio Copa</td><td></td><td>Precio por copa en carta (€)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h6 class="mt-3">Logo del sidebar</h6>
+            <p>Imagen cuadrada que aparece en el menú lateral. Recomendado: 200×200 px o superior. Si no hay logo subido se muestra un icono de copa de vino por defecto. Botón <em>Restaurar imagen por defecto</em> para volver al icono.</p>
+
+            <h6 class="mt-3">Imagen de login</h6>
+            <p>Foto que aparece en la pantalla de inicio de sesión. Si no hay imagen se muestra una copa de vino por defecto. Botón <em>Restaurar imagen por defecto</em> para volver al icono.</p>
+
+            <h6 class="mt-3">Limpiar base de datos</h6>
+            <p>Elimina todos los vinos, movimientos, proveedores, pedidos y anotaciones. Los usuarios <strong>no</strong> se borran. Úsalo solo antes de reimportar datos desde cero.</p>
+            <div class="alert alert-warning py-2 small">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                La limpieza de base de datos no se puede deshacer.
+            </div>
+        </section>
+
+    </div>
+</div>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // Saludo con efecto máquina de escribir
+        (function () {
+            const h = new Date().getHours();
+            const saludo = h < 6 ? "Buenas noches, " : h < 13 ? "Buenos días, " : h < 21 ? "Buenas tardes, " : "Buenas noches, ";
+            const greetEl = document.getElementById('greeting-text');
+            const nameEl = document.getElementById('greeting-name');
+            if (!greetEl) return;
+            if (nameEl) nameEl.style.opacity = '0';
+            let i = 0;
+            const timer = setInterval(function () {
+                greetEl.textContent += saludo[i++];
+                if (i >= saludo.length) {
+                    clearInterval(timer);
+                    if (nameEl) {
+                        nameEl.style.transition = 'opacity 0.5s';
+                        nameEl.style.opacity = '1';
+                    }
+                }
+            }, 120);
+        })();
+
+        // Marcar enlace activo en el sidebar
+        (function () {
+            const path = window.location.pathname;
+            document.querySelectorAll('#sidebar .sidebar-link').forEach(function (link) {
+                const href = link.getAttribute('href');
+                if (href && href !== '/' && path.startsWith(href)) {
+                    link.classList.add('active');
+                } else if (href === path) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+
+        // Cerrar el sidebar al navegar en móvil
+        document.querySelectorAll('#sidebar .sidebar-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                var el = document.getElementById('sidebar');
+                var instance = bootstrap.Offcanvas.getInstance(el);
+                if (instance) { instance.hide(); }
+            });
+        });
+    </script>
+    
+<script src="assets/vinos.js"></script>
+<script src="assets/pedidos.js"></script>
+<script src="assets/demo.js"></script>
+</body>
+
+</html>
