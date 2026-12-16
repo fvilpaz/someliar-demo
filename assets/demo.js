@@ -64,6 +64,8 @@
         filtrar();
       });
     });
+    var deHash = decodeURIComponent((location.hash.match(/familia=([^&]+)/) || [])[1] || "");
+    botones.forEach(function (b) { if (deHash && b.textContent.trim() === deHash) b.click(); });
     function filtrar() {
       tarjetas.forEach(function (c) {
         c.classList.toggle("demo-oculto", familia !== "Todos" && c.dataset.familia !== familia);
@@ -87,14 +89,6 @@
       });
     }
 
-    document.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-mov]");
-      if (!b) return;
-      e.preventDefault();
-      abrirMovimiento(b.dataset.mov, function () {
-        tarjetas.forEach(function (c) { if (c.dataset.id === b.dataset.mov) pintar(c); });
-      });
-    });
   }
 
   function pintar(col) {
@@ -132,16 +126,130 @@
     capa.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var f = e.target, n = parseFloat(f.cantidad.value) || 0;
-      var antes = stockDe(id), estabaBajo = bajo(id);
-      var nuevo = f.tipo.value === "entrada" ? antes + n : f.tipo.value === "salida" ? Math.max(0, antes - n) : n;
-      estado.stock[id] = nuevo;
-      guardar(estado);
+      var f = e.target;
+      registrar(id, f.tipo.value, parseFloat(f.cantidad.value) || 0);
       capa.remove();
       alTerminar();
-      if (bajo(id) && !estabaBajo) avisar("⚠️ " + v.nombre + " ha bajado del mínimo (" + v.minimo + " uds.)");
-      else avisar("Movimiento guardado: " + fmt(nuevo) + " uds.");
     });
+  }
+
+  // Un movimiento: cambia el stock, lo apunta en el historial del vino y avisa si baja del mínimo
+  function registrar(id, tipo, n) {
+    var v = VINOS[id], antes = stockDe(id), estabaBajo = bajo(id);
+    var nuevo = tipo === "entrada" ? antes + n : tipo === "salida" ? Math.max(0, antes - n) : n;
+    estado.stock[id] = nuevo;
+    estado.movs = estado.movs || [];
+    estado.movs.push({ id: id, tipo: tipo, cant: nuevo - antes, fecha: Date.now() });
+    guardar(estado);
+    if (bajo(id) && !estabaBajo) avisar("⚠️ " + v.nombre + " ha bajado del mínimo (" + v.minimo + " uds.)");
+    else avisar("Movimiento guardado: " + v.nombre + ", " + fmt(nuevo) + " uds.");
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mov]");
+    if (!b) return;
+    e.preventDefault();
+    abrirMovimiento(b.dataset.mov, function () {
+      document.querySelectorAll('.row > [data-id="' + b.dataset.mov + '"]').forEach(pintar);
+      if (enVino) fichaVino(enVino[1]);
+    });
+  });
+
+  // --- Ficha de vino: stock, botón de movimiento e historial del visitante ---
+  var enVino = location.pathname.match(/vino-(\d+)\.html$/);
+  if (enVino && VINOS[enVino[1]]) {
+    Array.prototype.forEach.call(document.querySelectorAll("a[data-locked]"), function (a) {
+      if (/Registrar Movimiento/.test(a.textContent)) { a.removeAttribute("data-locked"); a.dataset.mov = enVino[1]; }
+    });
+    document.addEventListener("DOMContentLoaded", function () { fichaVino(enVino[1]); });
+  }
+  function fichaVino(id) {
+    var num = document.querySelector("p.display-5");
+    if (num) {
+      num.textContent = fmt(stockDe(id));
+      num.classList.toggle("text-danger", bajo(id));
+      num.classList.toggle("text-success", !bajo(id));
+      var tarjeta = num.closest(".card");
+      if (tarjeta) tarjeta.classList.toggle("border-danger", bajo(id));
+    }
+    var cab = Array.prototype.find.call(document.querySelectorAll(".card-header"), function (h) {
+      return /Últimos Movimientos/.test(h.textContent);
+    });
+    var tbody = cab && cab.parentNode.querySelector("tbody");
+    if (!tbody) return;
+    tbody.querySelectorAll("[data-demo-mov]").forEach(function (r) { r.remove(); });
+    var mios = (estado.movs || []).filter(function (m) { return m.id === id; });
+    if (mios.length) {
+      var vacia = tbody.querySelector("td[colspan]");
+      if (vacia) vacia.parentNode.remove();
+    }
+    var color = { entrada: "bg-success", salida: "bg-danger", ajuste: "bg-secondary" };
+    var nombre = { entrada: "Entrada", salida: "Salida", ajuste: "Ajuste" };
+    mios.forEach(function (m) {
+      tbody.insertAdjacentHTML("afterbegin", '<tr data-demo-mov><td>' + fecha(m.fecha) + '</td><td><span class="badge ' +
+        color[m.tipo] + '">' + nombre[m.tipo] + "</span></td><td>" + (m.cant > 0 ? "+" : "") + fmt(m.cant) + "</td><td>Demo</td></tr>");
+    });
+  }
+
+  // --- Movimiento rápido: el formulario de la app, guardando en el navegador ---
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "form-rapido") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var f = e.target, id = f.querySelector("#vino-id-hidden").value;
+    if (!VINOS[id]) { avisar("Elige un vino de la lista"); return; }
+    registrar(id, f.querySelector('input[name="tipo"]:checked').value, parseFloat(f.querySelector("#cantidad").value) || 0);
+    f.querySelector("#buscador-vino").value = "";
+    f.querySelector("#vino-id-hidden").value = "";
+  }, true);
+
+  // --- Dashboard: cifras, familias, gráfica y alertas con el stock del visitante ---
+  // Se lanza al final, cuando ya están cargados los pedidos y la gráfica
+  document.addEventListener("DOMContentLoaded", function () { if (document.getElementById("stockChart")) dashboard(); });
+  function dashboard() {
+    var ids = Object.keys(VINOS), alertas = ids.filter(bajo);
+    var tarjetas = {};
+    document.querySelectorAll("h5.card-title").forEach(function (h) {
+      tarjetas[h.textContent.trim()] = h.parentNode.querySelector("p.display-6");
+    });
+    var pendientes = Object.keys(PEDIDOS).concat(Object.keys(estado.nuevos)).filter(function (id) {
+      var e = pedidoDe(id).estado; return e === "borrador" || e === "pendiente";
+    }).length;
+    var valor = ids.reduce(function (t, id) { return t + stockDe(id) * VINOS[id].coste; }, 0);
+    if (tarjetas["Bajo Mínimo"]) tarjetas["Bajo Mínimo"].textContent = alertas.length;
+    if (tarjetas["Pedidos"]) tarjetas["Pedidos"].textContent = pendientes;
+    if (tarjetas["Valor Stock"]) tarjetas["Valor Stock"].textContent = fmt(valor) + "€";
+
+    var porFamilia = {};
+    ids.forEach(function (id) {
+      var f = porFamilia[VINOS[id].familia] = porFamilia[VINOS[id].familia] || { stock: 0, bajo: 0 };
+      f.stock += stockDe(id);
+      if (bajo(id)) f.bajo++;
+    });
+    document.querySelectorAll("tbody tr").forEach(function (fila) {
+      var enlace = fila.querySelector("a"), celdas = fila.querySelectorAll("td");
+      var f = enlace && porFamilia[enlace.textContent.trim()];
+      if (!f || celdas.length < 4) return;
+      enlace.removeAttribute("data-locked");
+      enlace.setAttribute("href", "bodega.html#familia=" + encodeURIComponent(enlace.textContent.trim()));
+      celdas[2].textContent = fmt(f.stock) + " uds.";
+      celdas[3].innerHTML = f.bajo ? '<span class="badge bg-danger">' + f.bajo + "</span>" : celdas[3].innerHTML.replace(/<span class="badge bg-danger">\d+<\/span>/, "-");
+    });
+    var grafica = window.Chart && Chart.getChart && Chart.getChart("stockChart");
+    if (grafica) {
+      grafica.data.datasets[0].data = grafica.data.labels.map(function (l) { return porFamilia[l] ? porFamilia[l].stock : 0; });
+      grafica.update();
+    }
+    var cab = Array.prototype.find.call(document.querySelectorAll(".card-header"), function (h) { return /Vinos Bajo Mínimo/.test(h.textContent); });
+    var tbody = cab && cab.parentNode.querySelector("tbody");
+    if (tbody) {
+      tbody.innerHTML = alertas.map(function (id) {
+        var v = VINOS[id], st = stockDe(id);
+        return '<tr><td><a href="vino-' + id + '.html">' + esc(v.texto) + '</a></td><td><strong class="text-danger">' + fmt(st) +
+          "</strong></td><td>" + v.minimo + "</td><td>" + fmt(v.minimo - st) + "</td></tr>";
+      }).join("");
+      cab.parentNode.classList.toggle("demo-oculto", !alertas.length);
+    }
   }
 
   // --- Pedidos: borrador → pendiente → enviado → recibido, como en la app ---

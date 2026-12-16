@@ -164,7 +164,7 @@ def write_vinos():
         vinos[v.pk] = {"nombre": v.nombre, "texto": str(v), "familia": v.get_familia_display(),
                        "stock": float(v.stock_actual), "minimo": config.stock_minimo if config else None,
                        "optimo": config.stock_optimo if config else None,
-                       "precio": float(vp.precio if vp else v.precio_coste),
+                       "precio": float(vp.precio if vp else v.precio_coste), "coste": float(v.precio_coste),
                        "proveedor": prov and {"id": prov.pk, "nombre": prov.nombre, "email": prov.email,
                                               "contacto": prov.contacto or prov.email}}
     data = json.dumps(vinos, ensure_ascii=False)
