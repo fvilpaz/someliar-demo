@@ -14,10 +14,10 @@ trap 'rm -rf "$TMP"' EXIT
 "$PY" "$HERE/tools/capturar.py" "$TMP/copia" "$TMP/sitio"
 
 cd "$HERE"
-rm -f -- *.html assets/vinos.js assets/pedidos.js   # solo lo que genera capturar.py
+rm -f -- *.html assets/vinos.js assets/pedidos.js assets/en.js   # solo lo que genera capturar.py
 rm -rf -- static
 cp "$TMP"/sitio/*.html .
 cp -r "$TMP/sitio/static" .
-cp "$TMP/sitio/assets/vinos.js" "$TMP/sitio/assets/pedidos.js" assets/
+cp "$TMP/sitio/assets/vinos.js" "$TMP/sitio/assets/pedidos.js" "$TMP/sitio/assets/en.js" assets/
 touch .nojekyll
 echo "Demo regenerada en $HERE"

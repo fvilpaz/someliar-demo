@@ -1,8 +1,21 @@
 // Demo de SoMeliaR: nada sale del navegador. Enlaces con candado y formularios avisan en vez de enviar.
 (function () {
+  var LANG = localStorage.getItem("someliar-demo-lang") === "en" ? "en" : "es";
+  function L(es, en) { return LANG === "en" ? en : es; }
   var banner = document.createElement("div");
   banner.className = "demo-banner";
-  banner.textContent = "Demo con datos inventados · Los cambios no se guardan en ningún servidor";
+  banner.textContent = L("Demo con datos inventados · Los cambios no se guardan en ningún servidor",
+                         "Demo with made-up data · Nothing is saved on any server") + " ";
+  var idioma = document.createElement("button");
+  idioma.type = "button";
+  idioma.className = "demo-lang";
+  idioma.textContent = LANG === "en" ? "ES" : "EN";
+  idioma.title = LANG === "en" ? "Ver en castellano" : "View in English";
+  idioma.addEventListener("click", function () {
+    localStorage.setItem("someliar-demo-lang", LANG === "en" ? "es" : "en");
+    location.reload();
+  });
+  banner.appendChild(idioma);
   document.body.prepend(banner);
 
   // Pie: el origen del proyecto y los enlaces (el menú lateral de la app ya trae GitHub y LinkedIn; se añade el CV)
@@ -66,9 +79,10 @@
     });
     botones.forEach(function (b) {
       b.removeAttribute("data-locked");
+      b.dataset.familia = b.textContent.trim();   // el nombre original, aunque luego se traduzca
       b.addEventListener("click", function (e) {
         e.preventDefault();
-        familia = b.textContent.trim();
+        familia = b.dataset.familia;
         botones.forEach(function (x) {
           var activo = x === b;
           x.classList.toggle("btn-dark", activo);
@@ -130,7 +144,7 @@
       '<div class="d-flex gap-2 justify-content-end">' +
       '<button type="button" class="btn btn-outline-secondary btn-sm" data-cerrar>Cancelar</button>' +
       '<button type="submit" class="btn btn-dark btn-sm">Guardar</button></div></form>';
-    capa.querySelector("p").textContent = v.nombre + " · stock actual: " + fmt(stockDe(id)) + " uds.";
+    capa.querySelector("p").textContent = v.nombre + L(" · stock actual: ", " · current stock: ") + fmt(stockDe(id)) + L(" uds.", " units");
     document.body.appendChild(capa);
     capa.querySelector("input").focus();
     capa.addEventListener("click", function (e) {
@@ -154,8 +168,8 @@
     estado.movs = estado.movs || [];
     estado.movs.push({ id: id, tipo: tipo, cant: nuevo - antes, fecha: Date.now() });
     guardar(estado);
-    if (bajo(id) && !estabaBajo) avisar("⚠️ " + v.nombre + " ha bajado del mínimo (" + v.minimo + " uds.)");
-    else avisar("Movimiento guardado: " + v.nombre + ", " + fmt(nuevo) + " uds.");
+    if (bajo(id) && !estabaBajo) avisar("⚠️ " + v.nombre + L(" ha bajado del mínimo (", " is below minimum (") + v.minimo + L(" uds.)", " units)"));
+    else avisar(L("Movimiento guardado: ", "Movement saved: ") + v.nombre + ", " + fmt(nuevo) + L(" uds.", " units"));
   }
 
   document.addEventListener("click", function (e) {
@@ -182,7 +196,8 @@
       e.stopImmediatePropagation();
       var caja = document.getElementById("descripcion-resultado");
       if (caja) caja.textContent = VINOS[enVino[1]].descripcion;
-      avisar("En la demo no se llama a la IA: es el texto básico que da la app sin clave");
+      avisar(L("En la demo no se llama a la IA: es el texto básico que da la app sin clave",
+               "The demo doesn't call the AI: this is the app's basic text when it has no key"));
     }, true);
   }
   function fichaVino(id) {
@@ -195,7 +210,7 @@
       if (tarjeta) tarjeta.classList.toggle("border-danger", bajo(id));
     }
     var cab = Array.prototype.find.call(document.querySelectorAll(".card-header"), function (h) {
-      return /Últimos Movimientos/.test(h.textContent);
+      return /Últimos Movimientos|Latest Movements/.test(h.textContent);
     });
     var tbody = cab && cab.parentNode.querySelector("tbody");
     if (!tbody) return;
@@ -219,7 +234,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     var f = e.target, id = f.querySelector("#vino-id-hidden").value;
-    if (!VINOS[id]) { avisar("Elige un vino de la lista"); return; }
+    if (!VINOS[id]) { avisar(L("Elige un vino de la lista", "Pick a wine from the list")); return; }
     registrar(id, f.querySelector('input[name="tipo"]:checked').value, parseFloat(f.querySelector("#cantidad").value) || 0);
     f.querySelector("#buscador-vino").value = "";
     f.querySelector("#vino-id-hidden").value = "";
@@ -485,30 +500,92 @@
         };
       });
       guardar(estado);
-      var msg = "Análisis completado. Se han generado " + orden.length + " pedido(s) borrador.";
-      if (sinProv.length) msg += " Sin proveedor: " + sinProv.map(function (it) { return it.vino; }).join(", ");
+      var msg = L("Análisis completado. Se han generado " + orden.length + " pedido(s) borrador.",
+                  "Analysis done. " + orden.length + " draft order(s) created.");
+      if (sinProv.length) msg += L(" Sin proveedor: ", " No supplier: ") + sinProv.map(function (it) { return it.vino; }).join(", ");
       sessionStorage.setItem("demo-mensaje", msg);
       location.href = "pedidos.html";
     }, true);
+  }
+
+  // --- Inglés: diccionario (i18n/en.json → assets/en.js) + textos propios de la demo ---
+  if (LANG === "en") {
+    document.documentElement.lang = "en";
+    var DICT = window.DEMO_EN || {};
+    var EXTRA = {
+      "Guardar": "Save", "Salida (venta)": "Out (sale)", "Ajuste (stock real)": "Adjustment (actual stock)",
+      "Email al proveedor": "Email to the supplier", "Entendido": "Got it", "Demo": "Demo",
+      "En la demo no se envía: este es el texto que recibiría el proveedor.": "Not sent in the demo: this is the text the supplier would receive.",
+      "Empezó como una broma para un compañero y acabó teniendo uso real en la bodega. Está en una fase temprana.":
+        "It started as a joke for a colleague and ended up being used for real in the cellar. It is at an early stage.",
+      "CV": "CV", "A → Z": "A → Z", "Z → A": "Z → A",
+      "Buenos días,": "Good morning,", "Buenas tardes,": "Good afternoon,", "Buenas noches,": "Good evening,"
+    };
+    Object.keys(EXTRA).forEach(function (k) { DICT[k] = EXTRA[k]; });
+    var uno = function (p) {
+      var nums = [], clave = p.replace(/\d+(?:[.,]\d+)?/g, function (m) { nums.push(m); return "{n}"; });
+      var en = DICT[clave];
+      return en == null ? null : en.replace(/\{n\}/g, function () { return nums.shift(); });
+    };
+    var traducir = function (texto) {
+      var limpio = texto.replace(/\s+/g, " ").trim();
+      if (!limpio) return null;
+      var entero = uno(limpio);
+      if (entero != null) return entero;
+      var partes = limpio.split(" — "), cambio = false;
+      partes = partes.map(function (p) { var t = uno(p.trim()); if (t != null) { cambio = true; return t; } return p; });
+      return cambio ? partes.join(" — ") : null;
+    };
+    var nodo = function (n) {
+      if (n.nodeType === 3) {
+        var padre = n.parentNode && n.parentNode.nodeName;
+        if (padre === "SCRIPT" || padre === "STYLE" || padre === "PRE") return;
+        var t = traducir(n.data);
+        if (t != null) {
+          var m = n.data.match(/^(\s*)[\s\S]*?(\s*)$/);
+          if (n.data !== m[1] + t + m[2]) n.data = m[1] + t + m[2];
+        }
+      } else if (n.nodeType === 1) {
+        ["placeholder", "title", "aria-label"].forEach(function (a) {
+          var v = n.getAttribute(a), t = v && traducir(v);
+          if (t != null && t !== v) n.setAttribute(a, t);
+        });
+        for (var c = n.firstChild; c; c = c.nextSibling) nodo(c);
+      }
+    };
+    var todo = function () {
+      nodo(document.body);
+      var t = traducir(document.title);
+      if (t != null) document.title = t;
+      var g = window.Chart && Chart.getChart && Chart.getChart("stockChart");
+      if (g) { g.data.labels = g.data.labels.map(function (l) { return traducir(l) || l; }); g.update(); }
+      new MutationObserver(function (cambios) {
+        cambios.forEach(function (c) {
+          if (c.type === "characterData") nodo(c.target);
+          else c.addedNodes.forEach(nodo);
+        });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    };
+    document.addEventListener("DOMContentLoaded", todo);
   }
 
   document.addEventListener("click", function (e) {
     var locked = e.target.closest("[data-locked]");
     if (locked) {
       e.preventDefault();
-      avisar("🔒 No disponible en la demo");
+      avisar(L("🔒 No disponible en la demo", "🔒 Not available in the demo"));
       return;
     }
     var hx = e.target.closest("[data-demo-hx-get],[data-demo-hx-post]");
     if (hx) {
       e.preventDefault();
-      avisar("🔒 No disponible en la demo");
+      avisar(L("🔒 No disponible en la demo", "🔒 Not available in the demo"));
     }
   }, true);
 
   document.addEventListener("submit", function (e) {
     if (e.target.closest(".demo-modal")) return;
     e.preventDefault();
-    avisar("🔒 En la demo no se envían formularios");
+    avisar(L("🔒 En la demo no se envían formularios", "🔒 Forms are not sent in the demo"));
   }, true);
 })();

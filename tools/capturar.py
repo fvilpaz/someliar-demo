@@ -117,7 +117,7 @@ class Rewriter(HTMLParser):
         if tag == "head":
             self.out.append('<link rel="stylesheet" href="assets/demo.css">\n')
         if tag == "body":
-            self.out.append('<script src="assets/vinos.js"></script>\n<script src="assets/pedidos.js"></script>\n<script src="assets/demo.js"></script>\n')
+            self.out.append('<script src="assets/vinos.js"></script>\n<script src="assets/pedidos.js"></script>\n<script src="assets/en.js"></script>\n<script src="assets/demo.js"></script>\n')
         self.out.append(f"</{tag}>")
 
     def handle_data(self, data):
@@ -213,6 +213,59 @@ def write_pedidos(client):
     return len(pedidos) * len(ESTADOS)
 
 
+class Textos(HTMLParser):
+    """Recoge los textos visibles (y placeholder/title/aria-label) de una página para traducirlos."""
+    SALTAR = {"script", "style"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.textos, self.dentro = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SALTAR:
+            self.dentro += 1
+        for nombre, valor in attrs:
+            if nombre in ("placeholder", "title", "aria-label") and valor:
+                self.textos.append(valor)
+
+    def handle_endtag(self, tag):
+        if tag in self.SALTAR:
+            self.dentro -= 1
+
+    def handle_data(self, data):
+        if not self.dentro:
+            self.textos.append(data)
+
+
+def write_textos():
+    """i18n/textos.json: los textos de la interfaz, sin nombres propios ni cifras, para traducirlos a mano."""
+    import json
+    from bodega.models import Vino
+    from proveedores.models import Proveedor
+    propios = set()
+    for v in Vino.objects.all():
+        propios |= {v.nombre, str(v), v.bodega_nombre, v.denominacion_origen, v.variedades}
+    for p in Proveedor.objects.all():
+        propios |= {p.nombre, p.contacto, p.email, p.telefono}
+    textos = set()
+    for pagina in OUT.glob("*.html"):
+        parser = Textos()
+        parser.feed(pagina.read_text(encoding="utf-8"))
+        for t in parser.textos:
+            # Igual que demo.js: se parte por « — » y las cifras son huecos ({n})
+            for parte in " ".join(t.split()).split(" — "):
+                parte = parte.strip()
+                if not parte or parte in propios or "@" in parte or parte.startswith("#"):
+                    continue
+                parte = re.sub(r"\d+(?:[.,]\d+)?", "{n}", parte)
+                if re.search(r"[A-Za-zÁÉÍÓÚáéíóúÑñ]{2}", parte):
+                    textos.add(parte)
+    destino = Path(__file__).resolve().parent.parent / "i18n" / "textos.json"
+    destino.parent.mkdir(exist_ok=True)
+    destino.write_text(json.dumps(sorted(textos), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return len(textos)
+
+
 def main():
     User = get_user_model()
     user = User.objects.filter(username="demo").first() or User.objects.create_superuser(
@@ -233,8 +286,11 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(APP / "static" / name, target)
     shutil.copytree(Path(__file__).resolve().parent.parent / "assets", OUT / "assets")
+    en = (Path(__file__).resolve().parent.parent / "i18n" / "en.json").read_text(encoding="utf-8")
+    (OUT / "assets" / "en.js").write_text(f"window.DEMO_EN = {en.strip()};\n", encoding="utf-8")
     write_vinos()
     pages += write_pedidos(client)
+    print(f"Textos para traducir: {write_textos()}")
     print(f"Generadas {pages} pantallas y {len(assets)} estáticos en {OUT}")
 
 
