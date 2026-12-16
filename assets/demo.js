@@ -5,6 +5,19 @@
   banner.textContent = "Demo con datos inventados · Los cambios no se guardan en ningún servidor";
   document.body.prepend(banner);
 
+  // Pie: el origen del proyecto y los enlaces (el menú lateral de la app ya trae GitHub y LinkedIn; se añade el CV)
+  var CV = "https://fvilpaz.github.io/cv/";
+  var credito = document.querySelector(".sidebar-credit-links");
+  if (credito) credito.insertAdjacentHTML("beforeend",
+    '<a href="' + CV + '" target="_blank" rel="noopener"><i class="bi bi-file-earmark-person"></i> CV</a>');
+  var principal = document.querySelector("main.app-main") || document.body;
+  principal.insertAdjacentHTML("beforeend",
+    '<footer class="demo-footer">' +
+    '<p>Empezó como una broma para un compañero y acabó teniendo uso real en la bodega. Está en una fase temprana.</p>' +
+    '<p class="demo-footer-links"><a href="https://github.com/fvilpaz" target="_blank" rel="noopener">GitHub</a>' +
+    '<a href="https://www.linkedin.com/in/fernando-vilas-paz-1626901a9" target="_blank" rel="noopener">LinkedIn</a>' +
+    '<a href="' + CV + '" target="_blank" rel="noopener">CV</a></p></footer>');
+
   var toast = document.createElement("div");
   toast.className = "demo-toast";
   document.body.appendChild(toast);

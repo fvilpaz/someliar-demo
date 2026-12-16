@@ -13,3 +13,7 @@
 .demo-modal-caja{background:#fff;border-radius:.6rem;padding:1.25rem;width:100%;max-width:360px;box-shadow:0 1rem 2rem rgba(0,0,0,.3)}
 .demo-modal-ancha{max-width:560px}
 .demo-email{white-space:pre-wrap;font-size:.8rem;background:#f8f9fa;border:1px solid #dee2e6;border-radius:.4rem;padding:.75rem;max-height:50vh;overflow:auto}
+.demo-footer{margin-top:2rem;padding:1rem 0 .5rem;border-top:1px solid #dee2e6;color:#6c757d;font-size:.85rem;text-align:center}
+.demo-footer p{margin:0 0 .35rem}
+.demo-footer-links a{color:#5a1e2b;margin:0 .5rem;text-decoration:none}
+.demo-footer-links a:hover{text-decoration:underline}
