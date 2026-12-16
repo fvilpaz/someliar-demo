@@ -6,14 +6,22 @@
   banner.className = "demo-banner";
   banner.textContent = L("Demo con datos inventados · Los cambios no se guardan en ningún servidor",
                          "Demo with made-up data · Nothing is saved on any server") + " ";
-  var idioma = document.createElement("button");
-  idioma.type = "button";
+  var idioma = document.createElement("span");
   idioma.className = "demo-lang";
-  idioma.textContent = LANG === "en" ? "ES" : "EN";
-  idioma.title = LANG === "en" ? "Ver en castellano" : "View in English";
-  idioma.addEventListener("click", function () {
-    localStorage.setItem("someliar-demo-lang", LANG === "en" ? "es" : "en");
-    location.reload();
+  [["es", "ES", "Ver en castellano"], ["en", "EN", "View in English"]].forEach(function (o, i) {
+    if (i) idioma.appendChild(document.createTextNode("|"));
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = o[1];
+    if (o[0] === LANG) { b.className = "activo"; b.setAttribute("aria-pressed", "true"); }
+    else {
+      b.title = o[2];
+      b.addEventListener("click", function () {
+        localStorage.setItem("someliar-demo-lang", o[0]);
+        location.reload();
+      });
+    }
+    idioma.appendChild(b);
   });
   banner.appendChild(idioma);
   document.body.prepend(banner);

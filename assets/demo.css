@@ -17,4 +17,7 @@
 .demo-footer p{margin:0 0 .35rem}
 .demo-footer-links a{color:#5a1e2b;margin:0 .5rem;text-decoration:none}
 .demo-footer-links a:hover{text-decoration:underline}
-.demo-lang{margin-left:.6rem;background:#f3d9a4;color:#5a1e2b;border:0;border-radius:.3rem;font-size:.75rem;font-weight:700;padding:.05rem .45rem;cursor:pointer}
+.demo-lang{margin-left:.6rem;font-size:.75rem;opacity:.9;white-space:nowrap}
+.demo-lang button{background:none;border:0;color:inherit;opacity:.55;font-size:inherit;padding:0 .3rem;cursor:pointer}
+.demo-lang button:hover{opacity:.9;text-decoration:underline}
+.demo-lang button.activo{opacity:1;font-weight:700;cursor:default;text-decoration:none}
