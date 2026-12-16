@@ -1,0 +1,173 @@
+"""Saca las pantallas de SoMeliaR (la copia temporal con datos inventados) como HTML estático.
+
+Uso:  python tools/capturar.py <carpeta temporal de cargar_datos.py> <carpeta de salida>
+
+Usa el cliente de pruebas de Django: no abre ningún servidor. Solo se generan las pantallas de ALLOWED;
+cualquier otro enlace interno queda con candado (data-locked) y los formularios no envían a ningún sitio.
+"""
+import os
+import re
+import shutil
+import sys
+from collections import deque
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+APP = Path(sys.argv[1]) / "someliar"
+OUT = Path(sys.argv[2])
+sys.path.insert(0, str(APP))
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
+import django  # noqa: E402
+
+django.setup()
+
+from django.conf import settings  # noqa: E402
+from django.contrib.auth import get_user_model  # noqa: E402
+from django.test import Client  # noqa: E402
+
+settings.ALLOWED_HOSTS.append("testserver")
+BASE = "http://demo.invalid"
+# (patrón de la ruta, nombre del archivo; {0} es el número de la ruta)
+ALLOWED = [
+    (r"/", "index.html"),
+    (r"/bodega/", "bodega.html"),
+    (r"/bodega/(\d+)/", "vino-{0}.html"),
+    (r"/bodega/movimiento-rapido/", "movimiento-rapido.html"),
+    (r"/proveedores/", "proveedores.html"),
+    (r"/proveedores/(\d+)/", "proveedor-{0}.html"),
+    (r"/pedidos/", "pedidos.html"),
+    (r"/pedidos/(\d+)/", "pedido-{0}.html"),
+    (r"/pedidos/historico/", "historico.html"),
+    (r"/pedidos/analizar/", "analizar.html"),
+    (r"/anotaciones/", "anotaciones.html"),
+    (r"/ayuda/", "ayuda.html"),
+]
+CDN = ("https://cdn.jsdelivr.net/", "https://unpkg.com/")
+pending, seen, assets = deque(), set(), set()
+
+
+def page_for(path):
+    for pattern, name in ALLOWED:
+        found = re.fullmatch(pattern, path)
+        if found:
+            return name.format(*found.groups())
+    return None
+
+
+def link(url, current):
+    """El archivo estático de un enlace interno, o None si esa pantalla no está en la demo (candado)."""
+    parts = urlsplit(urljoin(BASE + current, url))
+    if parts.query:  # filtros y búsquedas: en el paso 3 los hará el navegador
+        return None
+    name = page_for(parts.path)
+    if name and parts.path not in seen:
+        seen.add(parts.path)
+        pending.append(parts.path)
+    return name and name + (f"#{parts.fragment}" if parts.fragment else "")
+
+
+def asset(url):
+    if url.startswith(CDN):
+        return url
+    path = urlsplit(url).path
+    if not path.startswith("/static/"):
+        raise SystemExit(f"Recurso no previsto: {url}")
+    assets.add(path.removeprefix("/static/"))
+    return path.lstrip("/")
+
+
+class Rewriter(HTMLParser):
+    def __init__(self, current):
+        super().__init__(convert_charrefs=False)
+        self.current, self.out = current, []
+
+    def tag(self, tag, attrs, end):
+        new = dict(attrs)
+        if tag == "input" and new.get("name") == "csrfmiddlewaretoken":
+            new["value"] = ""
+        for name in ("action", "formaction", "hx-get", "hx-post"):  # nada envía a ningún sitio
+            if name in new:
+                new["data-demo-" + name] = urlsplit(urljoin(BASE + self.current, new.pop(name) or "")).path
+        if "src" in new and new["src"]:
+            new["src"] = asset(new["src"])
+        href = new.get("href")
+        if href and tag == "link":
+            new["href"] = asset(href)
+        elif href and not href.startswith(("#", "mailto:", "tel:")) and not urlsplit(href).scheme:
+            target = link(href, self.current)
+            new["href"] = target or "#"
+            if not target:
+                new["data-locked"] = ""
+        if new == dict(attrs):
+            self.out.append(self.get_starttag_text())
+            return
+        text = "".join(f" {k}" if v is None else f' {k}="{escape(v)}"' for k, v in new.items())
+        self.out.append(f"<{tag}{text}{end}>")
+
+    def handle_starttag(self, tag, attrs):
+        self.tag(tag, attrs, "")
+
+    def handle_startendtag(self, tag, attrs):
+        self.tag(tag, attrs, " /")
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.out.append('<link rel="stylesheet" href="assets/demo.css">\n')
+        if tag == "body":
+            self.out.append('<script src="assets/demo.js"></script>\n')
+        self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        self.out.append(data)
+
+    def handle_entityref(self, name):
+        self.out.append(f"&{name};")
+
+    def handle_charref(self, name):
+        self.out.append(f"&#{name};")
+
+    def handle_decl(self, decl):
+        self.out.append(f"<!{decl}>")
+
+    def handle_comment(self, data):
+        pass  # los comentarios de las plantillas no hacen falta en la demo
+
+
+def capture(client, path):
+    response = client.get(path)
+    if response.status_code != 200:
+        raise SystemExit(f"{path} respondió {response.status_code}")
+    rewriter = Rewriter(path)
+    rewriter.feed(response.content.decode())
+    rewriter.close()
+    html = "".join(rewriter.out)
+    leftover = re.search(r'\s(?:href|src|action|hx-[a-z]+)="/[^"]*"', html)
+    if leftover:
+        raise SystemExit(f"{path}: queda una ruta absoluta: {leftover.group()}")
+    return html
+
+
+def main():
+    user = get_user_model().objects.create_superuser("demo", password=None, first_name="Sumiller")
+    client = Client()
+    client.force_login(user)
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+    link("/", "/")
+    pages = 0
+    while pending:
+        path = pending.popleft()
+        (OUT / page_for(path)).write_text(capture(client, path), encoding="utf-8")
+        pages += 1
+    for name in sorted(assets):
+        target = OUT / "static" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(APP / "static" / name, target)
+    print(f"Generadas {pages} pantallas y {len(assets)} estáticos en {OUT}")
+
+
+main()
