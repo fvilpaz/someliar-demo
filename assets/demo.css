@@ -8,3 +8,6 @@
   background:#212529;color:#fff;padding:.6rem 1rem;border-radius:.5rem;font-size:.9rem;
   box-shadow:0 .5rem 1rem rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none}
 .demo-toast.show{opacity:1}
+.demo-oculto{display:none!important}
+.demo-modal{position:fixed;inset:0;z-index:2050;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem}
+.demo-modal-caja{background:#fff;border-radius:.6rem;padding:1.25rem;width:100%;max-width:360px;box-shadow:0 1rem 2rem rgba(0,0,0,.3)}

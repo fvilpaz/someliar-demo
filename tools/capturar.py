@@ -117,7 +117,7 @@ class Rewriter(HTMLParser):
         if tag == "head":
             self.out.append('<link rel="stylesheet" href="assets/demo.css">\n')
         if tag == "body":
-            self.out.append('<script src="assets/demo.js"></script>\n')
+            self.out.append('<script src="assets/vinos.js"></script>\n<script src="assets/demo.js"></script>\n')
         self.out.append(f"</{tag}>")
 
     def handle_data(self, data):
@@ -150,6 +150,19 @@ def capture(client, path):
     return html
 
 
+def write_vinos():
+    """Datos mínimos de cada vino para que demo.js mueva el stock en el navegador."""
+    import json
+    from bodega.models import Vino
+    vinos = {}
+    for v in Vino.objects.filter(activo=True).select_related("stock_config"):
+        config = getattr(v, "stock_config", None)
+        vinos[v.pk] = {"nombre": v.nombre, "familia": v.get_familia_display(),
+                       "stock": float(v.stock_actual), "minimo": config.stock_minimo if config else None}
+    data = json.dumps(vinos, ensure_ascii=False)
+    (OUT / "assets" / "vinos.js").write_text(f"window.DEMO_VINOS = {data};\n", encoding="utf-8")
+
+
 def main():
     User = get_user_model()
     user = User.objects.filter(username="demo").first() or User.objects.create_superuser(
@@ -170,6 +183,7 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(APP / "static" / name, target)
     shutil.copytree(Path(__file__).resolve().parent.parent / "assets", OUT / "assets")
+    write_vinos()
     print(f"Generadas {pages} pantallas y {len(assets)} estáticos en {OUT}")
 
 
