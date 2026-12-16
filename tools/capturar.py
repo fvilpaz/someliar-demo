@@ -155,10 +155,18 @@ def write_vinos():
     import json
     from bodega.models import Vino
     vinos = {}
+    from proveedores.models import VinoProveedor
+    principal = {vp.vino_id: vp for vp in VinoProveedor.objects.filter(es_principal=True).select_related("proveedor")}
     for v in Vino.objects.filter(activo=True).select_related("stock_config"):
         config = getattr(v, "stock_config", None)
-        vinos[v.pk] = {"nombre": v.nombre, "familia": v.get_familia_display(),
-                       "stock": float(v.stock_actual), "minimo": config.stock_minimo if config else None}
+        vp = principal.get(v.pk)
+        prov = vp and vp.proveedor
+        vinos[v.pk] = {"nombre": v.nombre, "texto": str(v), "familia": v.get_familia_display(),
+                       "stock": float(v.stock_actual), "minimo": config.stock_minimo if config else None,
+                       "optimo": config.stock_optimo if config else None,
+                       "precio": float(vp.precio if vp else v.precio_coste),
+                       "proveedor": prov and {"id": prov.pk, "nombre": prov.nombre, "email": prov.email,
+                                              "contacto": prov.contacto or prov.email}}
     data = json.dumps(vinos, ensure_ascii=False)
     (OUT / "assets" / "vinos.js").write_text(f"window.DEMO_VINOS = {data};\n", encoding="utf-8")
 
@@ -177,6 +185,8 @@ def write_pedidos(client):
             Pedido.objects.filter(pk=pedido.pk).update(estado=estado)
             html = capture(client, f"/pedidos/{pedido.pk}/")
             (OUT / f"pedido-{pedido.pk}-{estado}.html").write_text(html, encoding="utf-8")
+            if pedido.generado_por_ia:  # molde para los pedidos que cree "Analizar stock" en la demo
+                (OUT / f"pedido-nuevo-{estado}.html").write_text(html, encoding="utf-8")
         Pedido.objects.filter(pk=pedido.pk).update(estado=original)
         prov = pedido.proveedor
         pedidos[pedido.pk] = {
