@@ -156,13 +156,15 @@ def write_vinos():
     from bodega.models import Vino
     vinos = {}
     from proveedores.models import VinoProveedor
+    from pedidos.services import generar_descripcion_vino
+    settings.GEMINI_API_KEY = ""  # la demo nunca llama a Gemini: usa el texto local de la app
     principal = {vp.vino_id: vp for vp in VinoProveedor.objects.filter(es_principal=True).select_related("proveedor")}
     for v in Vino.objects.filter(activo=True).select_related("stock_config"):
         config = getattr(v, "stock_config", None)
         vp = principal.get(v.pk)
         prov = vp and vp.proveedor
         vinos[v.pk] = {"nombre": v.nombre, "texto": str(v), "familia": v.get_familia_display(),
-                       "stock": float(v.stock_actual), "minimo": config.stock_minimo if config else None,
+                       "stock": float(v.stock_actual), "descripcion": generar_descripcion_vino(v), "minimo": config.stock_minimo if config else None,
                        "optimo": config.stock_optimo if config else None,
                        "precio": float(vp.precio if vp else v.precio_coste), "coste": float(v.precio_coste),
                        "proveedor": prov and {"id": prov.pk, "nombre": prov.nombre, "email": prov.email,

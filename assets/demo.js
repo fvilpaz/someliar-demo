@@ -162,6 +162,15 @@
       if (/Registrar Movimiento/.test(a.textContent)) { a.removeAttribute("data-locked"); a.dataset.mov = enVino[1]; }
     });
     document.addEventListener("DOMContentLoaded", function () { fichaVino(enVino[1]); });
+    // "Generar con IA": el texto que da la app cuando no hay clave de Gemini
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest('[data-demo-hx-post*="/descripcion/"]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var caja = document.getElementById("descripcion-resultado");
+      if (caja) caja.textContent = VINOS[enVino[1]].descripcion;
+      avisar("En la demo no se llama a la IA: es el texto básico que da la app sin clave");
+    }, true);
   }
   function fichaVino(id) {
     var num = document.querySelector("p.display-5");
