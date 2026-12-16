@@ -9,7 +9,7 @@
 | 5 | **«Analizar stock»** con IA simulada y aviso | 🔲 |
 | 6 | Proveedores, anotaciones, dashboard; el resto con 🔒 | 🔲 |
 | 7 | 24 h en el navegador, ES/EN, pie (GitHub, LinkedIn, CV), móvil y tablet, GitHub Pages | 🔲 |
-| 8 | Enlazar la demo: CV, README del perfil de GitHub, AI Lounge | 🔲 |
+| 8 | Enlazar la demo: CV, README del perfil de GitHub, AI Lounge y Proyectos de freeCodeCamp (foto de portada con el granate de la app, `#5a1e2b`) | 🔲 |
 
 ## 💡 Aparcado
 - Mejorar la IA de SoMeliaR (la app real) con lo aprendido en Fervis. Decidir si va antes o después de la demo.
