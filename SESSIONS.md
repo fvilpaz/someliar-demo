@@ -1,5 +1,14 @@
 # SESSIONS — someliar-demo
 
+## 16-dic-2026 · Paso 7: móvil, tablet y GitHub Pages
+- **Hecho:** selector ES | EN con el idioma actual resaltado (antes el botón decía el idioma de destino y confundía).
+  Tarjetas de la bodega arregladas en SoMeliaR y en la demo. Sin desbordes en 14 pantallas a 360 y 768 px
+  (control: un elemento de 600 px sí se detecta). GitHub Pages activo desde `main`, raíz:
+  https://fvilpaz.github.io/someliar-demo/ (200, con el arreglo de tarjetas ya servido).
+- **Aprendido:** dos nombres de página mal puestos daban «bien» sin cargar nada; comprobar que existen antes de fiarse.
+  En el móvil, recargar a fondo tras un cambio: guarda la versión anterior.
+- **Siguiente:** paso 8, enlazar la demo (CV, README del perfil, AI Lounge, freeCodeCamp con foto granate).
+
 ## 16-dic-2026 · Paso 1: datos inventados
 - **Hecho:** `tools/datos_demo.py` (39 vinos de las 13 familias, 6 proveedores, 5 etiquetas, 3 pedidos, 4 anotaciones,
   15 ventas) y `tools/cargar_datos.py`, que los carga en una copia temporal de SoMeliaR con base nueva.
