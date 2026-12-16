@@ -136,6 +136,16 @@ class Rewriter(HTMLParser):
         pass  # los comentarios de las plantillas no hacen falta en la demo
 
 
+# Puntos de venta y plataforma de compras reales del hotel → nombres inventados (elegidos por Nando)
+NOMBRES_REALES = {"Cañitas": "Terraza", "EÑE": "Bistró", "Pool": "Piscina", "Coupa": "Central de compras"}
+
+
+def anonimizar(html):
+    for real, demo in NOMBRES_REALES.items():
+        html = re.sub(rf"(?<![\w-]){real}(?![\w-])", demo, html)
+    return html
+
+
 def capture(client, path):
     response = client.get(path)
     if response.status_code != 200:
@@ -143,7 +153,7 @@ def capture(client, path):
     rewriter = Rewriter(path)
     rewriter.feed(response.content.decode())
     rewriter.close()
-    html = "".join(rewriter.out)
+    html = anonimizar("".join(rewriter.out))
     leftover = re.search(r'\s(?:href|src|action|hx-[a-z]+)="/[^"]*"', html)
     if leftover:
         raise SystemExit(f"{path}: queda una ruta absoluta: {leftover.group()}")
